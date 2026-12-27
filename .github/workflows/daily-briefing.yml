@@ -1,0 +1,58 @@
+name: 云居民每日简报
+
+on:
+  schedule:
+    # GitHub Actions 的 cron 使用 UTC。
+    # 当前：'0 15 * * *' = 每天 15:00 UTC = 美西冬令时 PST（UTC-8）早上 7:00。
+    # 注意：美国夏令时 PDT（UTC-7）期间，15:00 UTC 对应早上 8:00。
+    # 若要改成北京时间每天早上 7:00（UTC+8，无夏令时），把下一行改成：
+    #   - cron: '0 23 * * *'
+    - cron: '0 15 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  briefing:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: 检出仓库
+        uses: actions/checkout@v4
+
+      - name: 安装 Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+
+      - name: 安装依赖
+        run: pip install -r requirements.txt
+
+      - name: 生成并推送简报
+        env:
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+          LLM_BASE_URL: ${{ secrets.LLM_BASE_URL }}
+          LLM_MODEL: ${{ secrets.LLM_MODEL }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          EMAIL_TO: ${{ secrets.EMAIL_TO }}
+          FEISHU_WEBHOOK_URL: ${{ secrets.FEISHU_WEBHOOK_URL }}
+          BARK_URL: ${{ secrets.BARK_URL }}
+          RSSHUB_BASE_URL: ${{ secrets.RSSHUB_BASE_URL }}
+          TAVILY_API_KEY: ${{ secrets.TAVILY_API_KEY }}
+          BRAVE_API_KEY: ${{ secrets.BRAVE_API_KEY }}
+        run: python daily_briefing.py
+
+      - name: 上传简报文件
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: daily-briefing
+          path: output/latest.md
+          if-no-files-found: warn
