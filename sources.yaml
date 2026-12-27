@@ -1,0 +1,235 @@
+# 云居民每日简报 · 数据源配置
+# 可直接编辑：增删 sources、修改 Google News 关键词、添加想关注的 X 博主。
+# type 说明：
+#   rss            公开 RSS/Atom
+#   google_news    免费 Google News RSS，无需 API Key
+#   ucard_updates  U卡观察月度变更页（自动找到最新月份，按事件日期筛选）
+#   web            普通网页，抽取正文里的标题链接（可选）
+# keywords：若填写，只保留标题或摘要命中任一关键词的条目（不区分大小写）
+# max_items：该来源在时间窗口内最多保留多少条
+
+lookback_hours: 48
+max_items_per_source: 8
+max_items_total: 140
+request_timeout_seconds: 25
+
+themes:
+  - id: us_card
+    name: 美卡
+    core: true
+    sources:
+      - name: Doctor of Credit
+        type: rss
+        url: https://www.doctorofcredit.com/feed/
+        max_items: 10
+      - name: US Credit Card Guide
+        type: rss
+        url: https://www.uscreditcardguide.com/feed/
+      - name: Frequent Miler
+        type: rss
+        url: https://frequentmiler.com/feed/
+        keywords: ["credit card", "transfer", "bonus", "ITIN", "Capital One", "Amex", "Chase", "Citi", "offer", "bank"]
+      - name: One Mile at a Time
+        type: rss
+        url: https://onemileatatime.com/feed/
+        keywords: ["credit card", "transfer bonus", "bonus", "ITIN", "Capital One", "Amex", "Chase"]
+      - name: The Points Party
+        type: rss
+        url: https://thepointsparty.com/feed/
+        keywords: ["transfer bonus", "credit card", "bonus", "ITIN"]
+      - name: Google News · ITIN credit card
+        type: google_news
+        query: "ITIN credit card when:14d"
+        hl: en-US
+        gl: US
+        ceid: US:en
+      - name: Google News · 美卡开卡奖励
+        type: google_news
+        query: "美国信用卡 when:7d"
+        hl: zh-CN
+        gl: CN
+        ceid: CN:zh-Hans
+
+        keywords: ["信用卡", "美卡", "ITIN", "开卡", "credit card"]
+  - id: u_card
+    name: U 卡
+    core: true
+    sources:
+      - name: U卡观察 · 月度变更
+        type: ucard_updates
+        url: https://ucard.observer/updates/
+        max_items: 16
+      - name: Google News · U卡
+        type: google_news
+        query: "U卡 OR 稳定币卡 OR RedotPay when:14d"
+        hl: zh-CN
+        gl: CN
+        ceid: CN:zh-Hans
+
+  - id: uk_card
+    name: 英卡
+    core: true
+    sources:
+      # MoneySavingExpert 官网 RSS 会返回 403，改用 Google News 收录其公开报道
+      - name: Google News · MoneySavingExpert 银行
+        type: google_news
+        query: "site:moneysavingexpert.com (bank OR switch OR savings OR current account) when:14d"
+        hl: en-GB
+        gl: GB
+        ceid: GB:en
+        keywords: ["bank", "switch", "savings", "current account", "Monzo", "Revolut", "Chase", "Starling"]
+        exclude_keywords: ["iPhone", "Samsung", "Oppo", "Galaxy", "Deals"]
+      - name: Google News · 英国数字银行
+        type: google_news
+        query: "(\"switch bonus\" OR \"current account\" OR Monzo OR \"Chase UK\" OR Starling OR Revolut OR iFAST) (UK OR Britain) when:7d"
+        hl: en-GB
+        gl: GB
+        ceid: GB:en
+        keywords: ["Revolut", "Monzo", "Chase", "Starling", "switch", "bank", "NatWest", "Nat West", "HSBC", "neobank", "iFAST"]
+        exclude_keywords: ["Price:", "Sheffield"]
+      - name: Google News · 英卡中文
+        type: google_news
+        query: "英国银行 开户 OR 转户 OR Monzo OR Revolut OR iFAST when:14d"
+        hl: zh-CN
+        gl: CN
+        ceid: CN:zh-Hans
+      - name: Finextra Retail
+        type: rss
+        url: https://www.finextra.com/rss/channel.aspx?channel=retail
+        keywords: ["UK", "bank", "Monzo", "Revolut", "Starling", "Chase", "switch", "fintech", "card"]
+      - name: Money to the Masses
+        type: rss
+        url: https://www.moneytothemasses.com/feed
+        keywords: ["bank", "switch", "savings", "current account", "Monzo", "Chase"]
+
+  - id: remittance
+    name: 跨境中转资金与汇款平台
+    core: true
+    sources:
+      - name: Wise Status
+        type: rss
+        url: https://status.wise.com/history.rss
+        max_items: 5
+      - name: Google News · Wise / WorldFirst / TransferGo
+        type: google_news
+        query: "(Wise OR WorldFirst OR TransferGo OR Remitly OR Payoneer) (transfer OR fee OR account OR remittance) when:7d"
+        hl: en-US
+        gl: US
+        ceid: US:en
+        keywords: ["Wise", "WorldFirst", "TransferGo", "Remitly", "Payoneer", "万里汇"]
+      - name: Google News · 万里汇与跨境汇款
+        type: google_news
+        query: "万里汇 OR WorldFirst OR Wise 汇款 OR TransferGo when:30d"
+        hl: zh-CN
+        gl: CN
+        ceid: CN:zh-Hans
+      - name: Google News · TransferGo
+        type: google_news
+        query: "TransferGo when:30d"
+        hl: en-US
+        gl: US
+        ceid: US:en
+      - name: Google News · PayPal
+        type: google_news
+        query: "PayPal (account OR fee OR transfer OR payments) when:3d"
+        hl: en-US
+        gl: US
+        ceid: US:en
+        keywords: ["PayPal"]
+        exclude_keywords: ["casino", "Fortnite"]
+      - name: PYMNTS
+        type: rss
+        url: https://www.pymnts.com/feed/
+        keywords: ["Wise", "PayPal", "remit", "cross-border", "transfer", "WorldFirst", "payment"]
+
+  - id: esim
+    name: eSIM / 海外号码
+    core: true
+    sources:
+      - name: Google News · eSIM 漫游保号
+        type: google_news
+        query: "eSIM 漫游 OR 保号 OR 海外手机卡 OR 境外短信 when:14d"
+        hl: zh-CN
+        gl: CN
+        ceid: CN:zh-Hans
+      - name: Google News · eSIM travel
+        type: google_news
+        query: "eSIM (roaming OR travel OR prepaid) when:7d"
+        hl: en-US
+        gl: US
+        ceid: US:en
+        keywords: ["esim", "e-sim", "roaming"]
+      - name: Google News · 境外来电短信
+        type: google_news
+        query: "境外来电 OR 境外短信 OR 关闭境外 when:14d"
+        hl: zh-CN
+        gl: CN
+        ceid: CN:zh-Hans
+
+  - id: japan
+    name: 日本金融体系
+    core: false
+    sources:
+      - name: Google News · ANA Pay
+        type: google_news
+        query: "ANA Pay when:30d"
+        hl: ja
+        gl: JP
+        ceid: JP:ja
+      - name: Google News · Japan fintech
+        type: google_news
+        query: "\"ANA Pay\" OR PayPay OR \"Japan\" fintech when:7d"
+        hl: en-US
+        gl: US
+        ceid: US:en
+
+        keywords: ["ANA Pay", "PayPay", "fintech", "stablecoin", "SBI", "bank"]
+  - id: brokers
+    name: 盈透 IBKR 与嘉信 Schwab
+    core: false
+    sources:
+      - name: Google News · 盈透嘉信
+        type: google_news
+        query: "盈透 OR 嘉信 OR \"Interactive Brokers\" OR \"Charles Schwab\" when:7d"
+        hl: zh-CN
+        gl: CN
+        ceid: CN:zh-Hans
+        keywords: ["盈透", "嘉信", "Interactive Brokers", "Schwab", "IBKR"]
+      - name: Google News · IBKR Schwab
+        type: google_news
+        query: "\"Interactive Brokers\" OR \"Charles Schwab\" (account OR transfer OR debit OR fee) when:7d"
+        hl: en-US
+        gl: US
+        ceid: US:en
+
+# 可选：配置了 RSSHUB_BASE_URL 后，才会抓取这些 X 博主。
+# 公共 RSSHub 实例经常不稳定，建议自建。留空 accounts 也可以。
+        keywords: ["Interactive Brokers", "Charles Schwab", "Schwab", "IBKR"]
+rsshub_accounts:
+  - handle: imLetITFly
+    theme: us_card
+    name: X · imLetITFly
+  - handle: mashu_games
+    theme: us_card
+    name: X · mashu_games
+  - handle: DearYoung28
+    theme: u_card
+    name: X · DearYoung28
+
+# 可选：配置了 TAVILY_API_KEY 或 BRAVE_API_KEY 后，才会执行这些搜索。
+# 用来补充中文博主、X 公开帖和官网公告。没有 Key 时自动跳过，不影响免费 RSS。
+search_queries:
+  - theme: us_card
+    query: "ITIN 美卡 开户 实测"
+  - theme: u_card
+    query: "U卡 停服 KYC 大陆"
+  - theme: uk_card
+    query: "英卡 英国银行 云居民 开户"
+  - theme: remittance
+    query: "万里汇 TransferGo Wise 汇款 大陆"
+  - theme: esim
+    query: "eSIM 大陆 漫游 保号 验证码"
+  - theme: japan
+    query: "ANA Pay 日本 虚拟卡"
+  - theme: brokers
+    query: "盈透 嘉信 开户 入金 大陆"
